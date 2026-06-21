@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>OneVoice Edge Translator</title>
+    <link rel="stylesheet" href="/static/styles.css" />
+  </head>
+  <body>
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">OV</div>
+        <div>
+          <p>OneVoice</p>
+          <h1>Edge Translator</h1>
+        </div>
+      </div>
+
+      <section class="side-panel">
+        <h2>Pipeline</h2>
+        <ol class="pipeline-map">
+          <li><span>1</span>Audio ingest</li>
+          <li><span>2</span>ASR transcript</li>
+          <li><span>3</span>Translation</li>
+          <li><span>4</span>TTS output</li>
+          <li><span>5</span>Latency report</li>
+        </ol>
+      </section>
+
+      <section class="side-panel">
+        <h2>Engines</h2>
+        <dl id="engineRegistry" class="registry">
+          <div><dt>ASR</dt><dd>-</dd></div>
+          <div><dt>Translate</dt><dd>-</dd></div>
+          <div><dt>TTS</dt><dd>-</dd></div>
+        </dl>
+      </section>
+
+      <section class="side-panel">
+        <h2>Service</h2>
+        <div id="healthStatus" class="status-pill">Checking</div>
+      </section>
+
+      <section class="side-panel">
+        <div class="side-heading">
+          <h2>Run History</h2>
+          <button id="clearJobsButton" class="mini-button" type="button">Clear</button>
+        </div>
+        <div id="jobHistory" class="history-list muted">No runs yet.</div>
+      </section>
+    </aside>
+
+    <main class="app-shell">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">Speech-to-Speech Workbench</p>
+          <h2>Translate spoken input into playable speech output.</h2>
+        </div>
+        <a href="/docs" class="docs-link">API docs</a>
+      </header>
+
+      <section class="workspace">
+        <form id="translateForm" class="control-panel">
+          <div class="form-grid">
+            <label>
+              Source
+              <select id="sourceLanguage" name="source_language">
+                <option value="vi">Vietnamese</option>
+                <option value="en">English</option>
+                <option value="es">Spanish</option>
+                <option value="fr">French</option>
+              </select>
+            </label>
+            <label>
+              Target
+              <select id="targetLanguage" name="target_language">
+                <option value="en">English</option>
+                <option value="vi">Vietnamese</option>
+                <option value="es">Spanish</option>
+                <option value="fr">French</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="form-grid">
+            <label>
+              ASR engine
+              <select id="asrEngine" name="asr_engine">
+                <option value="auto">Auto</option>
+                <option value="sidecar">Sidecar baseline</option>
+                <option value="faster_whisper">faster-whisper</option>
+              </select>
+            </label>
+            <label>
+              Translation engine
+              <select id="translationEngine" name="translation_engine">
+                <option value="auto">Auto</option>
+                <option value="rule_based">Rule-based baseline</option>
+                <option value="argos">Argos Translate</option>
+              </select>
+            </label>
+          </div>
+
+          <label>
+            TTS engine
+            <select id="ttsEngine" name="tts_engine">
+              <option value="auto">Auto</option>
+              <option value="tone">Tone baseline</option>
+              <option value="windows_sapi">Windows SAPI</option>
+            </select>
+          </label>
+
+          <label>
+            Audio file
+            <input id="audioFile" name="audio" type="file" accept=".wav,.mp3,.webm,.m4a,.ogg,.flac,audio/*" />
+          </label>
+
+          <div class="button-row">
+            <button id="recordButton" type="button">Record</button>
+            <button id="stopRecordButton" type="button" disabled>Stop</button>
+            <span id="recordingStatus" class="inline-status">Idle</span>
+          </div>
+
+          <label>
+            Transcript hint / sidecar text
+            <textarea id="transcriptHint" name="transcript_hint" rows="4">Xin chào, tôi muốn đặt một ly cà phê.</textarea>
+          </label>
+
+          <div class="button-row">
+            <button id="runButton" type="submit">Run Pipeline</button>
+            <button id="demoButton" type="button">Use Demo Text</button>
+          </div>
+        </form>
+
+        <section class="result-panel">
+          <div class="result-header">
+            <div>
+              <p class="eyebrow">Output</p>
+              <h2 id="statusTitle">Ready</h2>
+            </div>
+            <span id="jobId" class="job-pill">No job</span>
+          </div>
+
+          <div class="result-grid">
+            <article>
+              <h3>Transcript</h3>
+              <p id="transcriptOutput" class="output-text muted">No transcript yet.</p>
+            </article>
+            <article>
+              <h3>Translation</h3>
+              <p id="translationOutput" class="output-text muted">No translation yet.</p>
+            </article>
+          </div>
+
+          <article>
+            <h3>Generated Speech</h3>
+            <audio id="ttsPlayer" controls></audio>
+          </article>
+
+          <article>
+            <h3>Audio Diagnostics</h3>
+            <div id="audioDiagnosticsOutput" class="diagnostics muted">No audio diagnostics yet.</div>
+          </article>
+
+          <article>
+            <h3>Latency Timeline</h3>
+            <div id="latencyOutput" class="timeline muted">No latency metrics yet.</div>
+          </article>
+
+          <article>
+            <h3>Warnings</h3>
+            <ul id="warningOutput" class="warning-list muted">
+              <li>No warnings yet.</li>
+            </ul>
+          </article>
+        </section>
+      </section>
+    </main>
+
+    <script src="/static/app.js"></script>
+  </body>
+</html>

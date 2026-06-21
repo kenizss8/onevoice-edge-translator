@@ -1,0 +1,1 @@
+{"id":"vi_coffee_001","audio":"datasets/demo_vi_coffee.wav","source":"vi","target":"en","transcript":"Xin chào, tôi muốn đặt một ly cà phê.","expected_translation_contains":["Hello","coffee"]}

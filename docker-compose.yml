@@ -1,0 +1,19 @@
+services:
+  workbench:
+    build: .
+    ports:
+      - "8010:8010"
+    environment:
+      HOST: 0.0.0.0
+      PORT: 8010
+      ONEVOICE_ASR_ENGINE: auto
+      ONEVOICE_TRANSLATION_ENGINE: auto
+      ONEVOICE_TTS_ENGINE: auto
+    volumes:
+      - onevoice_outputs:/app/.outputs
+      - onevoice_runtime:/app/.runtime
+
+volumes:
+  onevoice_outputs:
+  onevoice_runtime:
+
