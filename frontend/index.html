@@ -7,61 +7,77 @@
     <link rel="stylesheet" href="/static/styles.css" />
   </head>
   <body>
-    <aside class="sidebar">
-      <div class="brand">
-        <div class="brand-mark">OV</div>
+    <header class="app-header">
+      <a class="brand" href="/workbench" aria-label="OneVoice workbench">
+        <span class="brand-mark">OV</span>
+        <span>
+          <strong>OneVoice</strong>
+          <small>Edge Speech Translator</small>
+        </span>
+      </a>
+
+      <nav class="header-actions" aria-label="Workbench actions">
+        <span id="healthStatus" class="service-status">Checking</span>
+        <a href="/docs" class="docs-link">API Docs</a>
+      </nav>
+    </header>
+
+    <main class="translator-shell">
+      <section class="hero-band" aria-labelledby="workbenchTitle">
         <div>
-          <p>OneVoice</p>
-          <h1>Edge Translator</h1>
+          <p class="eyebrow">Speech-to-Speech Console</p>
+          <h1 id="workbenchTitle">Voice in. Meaning across. Speech out.</h1>
         </div>
-      </div>
-
-      <section class="side-panel">
-        <h2>Pipeline</h2>
-        <ol class="pipeline-map">
-          <li><span>1</span>Audio ingest</li>
-          <li><span>2</span>ASR transcript</li>
-          <li><span>3</span>Translation</li>
-          <li><span>4</span>TTS output</li>
-          <li><span>5</span>Latency report</li>
-        </ol>
-      </section>
-
-      <section class="side-panel">
-        <h2>Engines</h2>
-        <dl id="engineRegistry" class="registry">
-          <div><dt>ASR</dt><dd>-</dd></div>
-          <div><dt>Translate</dt><dd>-</dd></div>
-          <div><dt>TTS</dt><dd>-</dd></div>
-        </dl>
-      </section>
-
-      <section class="side-panel">
-        <h2>Service</h2>
-        <div id="healthStatus" class="status-pill">Checking</div>
-      </section>
-
-      <section class="side-panel">
-        <div class="side-heading">
-          <h2>Run History</h2>
-          <button id="clearJobsButton" class="mini-button" type="button">Clear</button>
+        <div class="format-strip" aria-label="Accepted audio formats">
+          <span>WAV</span>
+          <span>MP3</span>
+          <span>WebM</span>
+          <span>M4A</span>
+          <span>OGG</span>
+          <span>FLAC</span>
         </div>
-        <div id="jobHistory" class="history-list muted">No runs yet.</div>
       </section>
-    </aside>
 
-    <main class="app-shell">
-      <header class="topbar">
-        <div>
-          <p class="eyebrow">Speech-to-Speech Workbench</p>
-          <h2>Translate spoken input into playable speech output.</h2>
+      <section class="voice-bridge" aria-label="Voice translation stages">
+        <div class="language-node">
+          <span class="node-label">Source speech</span>
+          <strong id="sourceNodeLabel">Vietnamese</strong>
         </div>
-        <a href="/docs" class="docs-link">API docs</a>
-      </header>
+        <div class="signal-core" aria-hidden="true">
+          <span class="wave-bar"></span>
+          <span class="wave-bar"></span>
+          <span class="wave-bar"></span>
+          <span class="wave-bar"></span>
+          <span class="wave-bar"></span>
+          <span class="wave-bar"></span>
+          <span class="wave-bar"></span>
+          <span class="wave-bar"></span>
+        </div>
+        <div class="language-node language-node-right">
+          <span class="node-label">Target voice</span>
+          <strong id="targetNodeLabel">English</strong>
+        </div>
+      </section>
 
-      <section class="workspace">
-        <form id="translateForm" class="control-panel">
-          <div class="form-grid">
+      <section class="pipeline-strip" aria-label="Pipeline">
+        <span>Audio ingest</span>
+        <span>ASR</span>
+        <span>Translation</span>
+        <span>TTS</span>
+        <span>Latency</span>
+      </section>
+
+      <section class="workbench-grid">
+        <form id="translateForm" class="capture-console">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow">Capture</p>
+              <h2>Input Signal</h2>
+            </div>
+            <span id="recordingStatus" class="recording-status">Idle</span>
+          </div>
+
+          <div class="language-controls">
             <label>
               Source
               <select id="sourceLanguage" name="source_language">
@@ -82,43 +98,16 @@
             </label>
           </div>
 
-          <div class="form-grid">
-            <label>
-              ASR engine
-              <select id="asrEngine" name="asr_engine">
-                <option value="auto">Auto</option>
-                <option value="sidecar">Sidecar baseline</option>
-                <option value="faster_whisper">faster-whisper</option>
-              </select>
-            </label>
-            <label>
-              Translation engine
-              <select id="translationEngine" name="translation_engine">
-                <option value="auto">Auto</option>
-                <option value="rule_based">Rule-based baseline</option>
-                <option value="argos">Argos Translate</option>
-              </select>
-            </label>
-          </div>
-
-          <label>
-            TTS engine
-            <select id="ttsEngine" name="tts_engine">
-              <option value="auto">Auto</option>
-              <option value="tone">Tone baseline</option>
-              <option value="windows_sapi">Windows SAPI</option>
-            </select>
-          </label>
-
-          <label>
-            Audio file
+          <label class="upload-drop">
+            <span>Audio file</span>
+            <strong>Choose or drop speech audio</strong>
+            <small>Local decoding supports common speech formats.</small>
             <input id="audioFile" name="audio" type="file" accept=".wav,.mp3,.webm,.m4a,.ogg,.flac,audio/*" />
           </label>
 
-          <div class="button-row">
+          <div class="record-console">
             <button id="recordButton" type="button">Record</button>
             <button id="stopRecordButton" type="button" disabled>Stop</button>
-            <span id="recordingStatus" class="inline-status">Idle</span>
           </div>
 
           <label>
@@ -126,14 +115,44 @@
             <textarea id="transcriptHint" name="transcript_hint" rows="4">Xin chào, tôi muốn đặt một ly cà phê.</textarea>
           </label>
 
-          <div class="button-row">
-            <button id="runButton" type="submit">Run Pipeline</button>
-            <button id="demoButton" type="button">Use Demo Text</button>
+          <details class="engine-drawer">
+            <summary>Engine routing</summary>
+            <div class="engine-grid">
+              <label>
+                ASR
+                <select id="asrEngine" name="asr_engine">
+                  <option value="auto">Auto</option>
+                  <option value="sidecar">Sidecar baseline</option>
+                  <option value="faster_whisper">faster-whisper</option>
+                </select>
+              </label>
+              <label>
+                Translation
+                <select id="translationEngine" name="translation_engine">
+                  <option value="auto">Auto</option>
+                  <option value="rule_based">Rule-based baseline</option>
+                  <option value="argos">Argos Translate</option>
+                </select>
+              </label>
+              <label>
+                TTS
+                <select id="ttsEngine" name="tts_engine">
+                  <option value="auto">Auto</option>
+                  <option value="tone">Tone baseline</option>
+                  <option value="windows_sapi">Windows SAPI</option>
+                </select>
+              </label>
+            </div>
+          </details>
+
+          <div class="command-row">
+            <button id="runButton" class="primary-action" type="submit">Translate Voice</button>
+            <button id="demoButton" class="secondary-action" type="button">Demo Phrase</button>
           </div>
         </form>
 
-        <section class="result-panel">
-          <div class="result-header">
+        <section class="voice-output">
+          <div class="panel-heading">
             <div>
               <p class="eyebrow">Output</p>
               <h2 id="statusTitle">Ready</h2>
@@ -141,39 +160,79 @@
             <span id="jobId" class="job-pill">No job</span>
           </div>
 
-          <div class="result-grid">
-            <article>
-              <h3>Transcript</h3>
+          <div class="speech-columns">
+            <article class="speech-card">
+              <span>Transcript</span>
               <p id="transcriptOutput" class="output-text muted">No transcript yet.</p>
             </article>
-            <article>
-              <h3>Translation</h3>
+            <article class="speech-card">
+              <span>Translation</span>
               <p id="translationOutput" class="output-text muted">No translation yet.</p>
             </article>
           </div>
 
-          <article>
-            <h3>Generated Speech</h3>
+          <section class="player-panel">
+            <div>
+              <p class="eyebrow">Generated Speech</p>
+              <h3>Playable target voice</h3>
+            </div>
             <audio id="ttsPlayer" controls></audio>
-          </article>
+          </section>
 
-          <article>
-            <h3>Audio Diagnostics</h3>
-            <div id="audioDiagnosticsOutput" class="diagnostics muted">No audio diagnostics yet.</div>
-          </article>
-
-          <article>
-            <h3>Latency Timeline</h3>
-            <div id="latencyOutput" class="timeline muted">No latency metrics yet.</div>
-          </article>
-
-          <article>
+          <section class="warning-panel">
             <h3>Warnings</h3>
             <ul id="warningOutput" class="warning-list muted">
               <li>No warnings yet.</li>
             </ul>
-          </article>
+          </section>
         </section>
+      </section>
+
+      <section class="operations-grid">
+        <article class="ops-panel">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow">Signal Lab</p>
+              <h2>Audio Diagnostics</h2>
+            </div>
+          </div>
+          <div id="audioDiagnosticsOutput" class="diagnostics muted">No audio diagnostics yet.</div>
+        </article>
+
+        <article class="ops-panel">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow">Timing</p>
+              <h2>Latency Timeline</h2>
+            </div>
+          </div>
+          <div id="latencyOutput" class="timeline muted">No latency metrics yet.</div>
+        </article>
+
+        <article class="ops-panel">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow">Runtime</p>
+              <h2>Engines</h2>
+            </div>
+          </div>
+          <dl id="engineRegistry" class="registry">
+            <div><dt>ASR</dt><dd>-</dd></div>
+            <div><dt>Translate</dt><dd>-</dd></div>
+            <div><dt>TTS</dt><dd>-</dd></div>
+          </dl>
+        </article>
+
+        <article class="ops-panel history-panel">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow">Memory</p>
+              <h2>Run History</h2>
+            </div>
+            <button id="clearJobsButton" class="mini-button" type="button">Clear</button>
+          </div>
+          <div id="jobHistory" class="history-list muted">No runs yet.</div>
+        </article>
       </section>
     </main>
 

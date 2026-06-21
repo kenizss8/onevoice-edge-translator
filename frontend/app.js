@@ -24,6 +24,8 @@ const refs = {
   audioDiagnosticsOutput: document.getElementById("audioDiagnosticsOutput"),
   latencyOutput: document.getElementById("latencyOutput"),
   warningOutput: document.getElementById("warningOutput"),
+  sourceNodeLabel: document.getElementById("sourceNodeLabel"),
+  targetNodeLabel: document.getElementById("targetNodeLabel"),
 };
 
 const state = {
@@ -44,7 +46,17 @@ function escapeHtml(value) {
 function setBusy(isBusy) {
   refs.runButton.disabled = isBusy;
   refs.recordButton.disabled = isBusy;
-  refs.statusTitle.textContent = isBusy ? "Running pipeline" : "Ready";
+  refs.form.classList.toggle("is-busy", isBusy);
+  refs.statusTitle.textContent = isBusy ? "Translating voice" : "Ready";
+}
+
+function selectedOptionLabel(select) {
+  return select.options[select.selectedIndex]?.textContent || select.value;
+}
+
+function syncLanguageBridge() {
+  if (refs.sourceNodeLabel) refs.sourceNodeLabel.textContent = selectedOptionLabel(refs.sourceLanguage);
+  if (refs.targetNodeLabel) refs.targetNodeLabel.textContent = selectedOptionLabel(refs.targetLanguage);
 }
 
 function renderRegistry(payload) {
@@ -336,7 +348,11 @@ async function boot() {
     refs.sourceLanguage.value = "vi";
     refs.targetLanguage.value = "en";
     refs.transcriptHint.value = "Xin chào, tôi muốn đặt một ly cà phê.";
+    syncLanguageBridge();
   });
+  refs.sourceLanguage.addEventListener("change", syncLanguageBridge);
+  refs.targetLanguage.addEventListener("change", syncLanguageBridge);
+  syncLanguageBridge();
 
   try {
     const [health, registry] = await Promise.all([fetch("/health"), fetch("/registry")]);
